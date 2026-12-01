@@ -29,4 +29,22 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+    public function wishlists()
+{
+    return $this->hasMany(Wishlist::class);
+}
+
+public function wishlistPerfumes()
+{
+    return $this->belongsToMany(Perfume::class, 'wishlists')->withTimestamps();
+}
+
+// Cache per request agar katalog tidak query berulang per kartu
+protected ?array $wishlistIdsCache = null;
+
+public function wishlistIds(): array
+{
+    return $this->wishlistIdsCache ??= $this->wishlists()->pluck('perfume_id')->all();
+}
+
 }
