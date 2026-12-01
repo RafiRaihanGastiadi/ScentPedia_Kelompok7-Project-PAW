@@ -7,6 +7,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\WishlistController;
 
+
 Route::get('/', function () {
     return view('welcome');
 });
