@@ -7,9 +7,11 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\WishlistController;
 
-Route::get('/parfum/{id_parfum}', [PerfumeController::class, 'show'])->name('perfumes.show');
 
 
+Route::get('/', function () {
+    return view('welcome');
+});
 
 Route::get('/', function () {
     return view('welcome');
