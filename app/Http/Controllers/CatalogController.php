@@ -10,6 +10,20 @@ class CatalogController extends Controller
 {
     public function index(Request $request)
     {
+    $q = trim((string) $request->query('q', ''));
+    $perfumes = Perfume::with('brand')
+        ->when($q !== '', function ($query) use ($q) {
+            $query->where(function ($w) use ($q) {
+                $w->where('name', 'like', "%{$q}%")
+                  ->orWhereHas('brand', fn ($b) => $b->where('name', 'like', "%{$q}%"));
+            });
+        })
+        ->latest()
+        ->paginate(12)
+        ->withQueryString();   // supaya pencarian tetap aktif saat pindah halaman
+
+    return view('catalog.index', compact('perfumes', 'q'));
+
         $query = Perfume::with('brand');
 
         if ($request->filled('brand_id')) {
@@ -45,7 +59,7 @@ class CatalogController extends Controller
 
         return view('perfumes.index', compact('perfumes', 'brands'));
     }
-
+    
     public function show($id)
 {
     // Halaman detail parfum (piramida aroma, harga per varian, ulasan, wishlist
