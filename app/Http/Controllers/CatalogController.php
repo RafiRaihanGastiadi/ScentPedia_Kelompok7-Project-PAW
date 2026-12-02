@@ -47,13 +47,8 @@ class CatalogController extends Controller
     }
 
     public function show($id)
-    {
-        $perfume = Perfume::with('brand')->findOrFail($id);
-
-        return "<h1>Halaman Detail Parfum</h1>" .
-               "<p><strong>Nama:</strong> " . $perfume->name . "</p>" .
-               "<p><strong>Brand:</strong> " . ($perfume->brand->name ?? '-') . "</p>" .
-               "<p><strong>Harga:</strong> " . $perfume->price_range . "</p>" .
-               "<hr><p><i>Halaman ini siap diintegrasikan dengan view detail dari Baldy.</i></p>";
-    }
+{
+    // Halaman detail parfum (piramida aroma, harga per varian, ulasan, wishlist
+    return app(\App\Http\Controllers\PerfumeDetailController::class)->show($id);
+}
 }
