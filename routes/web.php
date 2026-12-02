@@ -6,6 +6,9 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\WishlistController;
+use App\Http\Controllers\PerfumeDetailController;
+
+Route::get('/parfum/{id_parfum}', [PerfumeDetailController::class, 'show'])->name('perfumes.show');
 
 Route::get('/', function () {
     return view('welcome');

@@ -10,6 +10,20 @@ class CatalogController extends Controller
 {
     public function index(Request $request)
     {
+    $q = trim((string) $request->query('q', ''));
+    $perfumes = Perfume::with('brand')
+        ->when($q !== '', function ($query) use ($q) {
+            $query->where(function ($w) use ($q) {
+                $w->where('name', 'like', "%{$q}%")
+                  ->orWhereHas('brand', fn ($b) => $b->where('name', 'like', "%{$q}%"));
+            });
+        })
+        ->latest()
+        ->paginate(12)
+        ->withQueryString();   // supaya pencarian tetap aktif saat pindah halaman
+
+    return view('catalog.index', compact('perfumes', 'q'));
+
         $query = Perfume::with('brand');
 
         if ($request->filled('brand_id')) {
@@ -45,15 +59,10 @@ class CatalogController extends Controller
 
         return view('perfumes.index', compact('perfumes', 'brands'));
     }
-
+    
     public function show($id)
-    {
-        $perfume = Perfume::with('brand')->findOrFail($id);
-
-        return "<h1>Halaman Detail Parfum</h1>" .
-               "<p><strong>Nama:</strong> " . $perfume->name . "</p>" .
-               "<p><strong>Brand:</strong> " . ($perfume->brand->name ?? '-') . "</p>" .
-               "<p><strong>Harga:</strong> " . $perfume->price_range . "</p>" .
-               "<hr><p><i>Halaman ini siap diintegrasikan dengan view detail dari Baldy.</i></p>";
-    }
+{
+    // Halaman detail parfum (piramida aroma, harga per varian, ulasan, wishlist
+    return app(\App\Http\Controllers\PerfumeDetailController::class)->show($id);
+}
 }

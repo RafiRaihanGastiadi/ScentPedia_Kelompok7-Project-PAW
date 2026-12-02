@@ -11,9 +11,11 @@
                 <li class="nav-item"><a class="nav-link" href="#">Brand</a></li>
                 <li class="nav-item"><a class="nav-link {{ request()->routeIs('wishlist.*') ? 'active' : '' }}" href="{{ route('wishlist.index') }}">Wishlist</a></li>
             </ul>
-            <form class="d-flex me-3" action="#" method="GET">
-                <input class="form-control me-2 bg-secondary text-white border-0" type="search" placeholder="Cari parfum/brand..." aria-label="Search">
-            </form>
+            <form action="{{ route('catalog.index') }}" method="GET" role="search">
+    <input type="search" name="q" value="{{ request('q') }}"
+           class="form-control" placeholder="Cari parfum/brand..."
+           aria-label="Cari parfum atau brand">
+</form>
             <div class="d-flex align-items-center gap-2">
                 @guest
                     <a href="{{ route('login') }}" class="btn btn-outline-warning btn-sm">Login</a>
