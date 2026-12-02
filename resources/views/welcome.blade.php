@@ -7,7 +7,7 @@
 
     <!-- 1. HERO BANNER (DENGAN BACKGROUND GAMBAR) -->
     <div class="position-relative p-5 mb-5 rounded-3 border border-secondary shadow-lg overflow-hidden" 
-         style="background: linear-gradient(90deg, rgba(15,23,42,0.95) 35%, rgba(15,23,42,0.4) 100%), url('{{ asset('storage/uploads/banner-scent.jpg') }}') center right / cover no-repeat;">
+         style="background: linear-gradient(90deg, rgba(15,23,42,0.95) 35%, rgba(15,23,42,0.4) 100%), url('{{ asset('storage/uploads/banner-scent.jpe') }}') center right / cover no-repeat;">
         
         <!-- Konten Teks Banner -->
         <div class="container-fluid py-3 max-w-2xl position-relative" style="z-index: 1;">
