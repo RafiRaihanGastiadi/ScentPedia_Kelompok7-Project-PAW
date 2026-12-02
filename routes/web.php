@@ -6,13 +6,10 @@ use App\Http\Controllers\Admin\PerfumeController;
 use App\Http\Controllers\Admin\BrandController as AdminBrandController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProfileController;
-<<<<<<< HEAD
-=======
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\WishlistController;
 use App\Http\Controllers\PerfumeDetailController;
 use App\Http\Controllers\BrandController;
->>>>>>> aea8efcd6571fcedd68bc3899243da9dee46f1ef
 
 // 1. Halaman Beranda (Home)
 Route::get('/', function () {
@@ -20,8 +17,7 @@ Route::get('/', function () {
     return view('welcome', compact('featuredPerfumes'));
 })->name('home');
 
-<<<<<<< HEAD
-=======
+
 // 2. Halaman Katalog & Detail Parfum
 Route::get('/katalog', [CatalogController::class, 'index'])->name('catalog.index');
 Route::get('/parfum/{id_parfum}', [PerfumeDetailController::class, 'show'])->name('perfumes.show');
@@ -31,7 +27,6 @@ Route::get('/brand', [BrandController::class, 'index'])->name('brands.index');
 Route::get('/brand/{slug}', [BrandController::class, 'show'])->name('brands.show');
 
 // 4. Guest Routes (Login & Register)
->>>>>>> aea8efcd6571fcedd68bc3899243da9dee46f1ef
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login']);
@@ -47,8 +42,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
-<<<<<<< HEAD
-=======
 
     // Wishlist Management
     Route::prefix('wishlist')->name('wishlist.')->group(function () {
@@ -56,7 +49,6 @@ Route::middleware('auth')->group(function () {
         Route::post('/{perfume}', [WishlistController::class, 'store'])->name('store');
         Route::delete('/{perfume}', [WishlistController::class, 'destroy'])->name('destroy');
     });
->>>>>>> aea8efcd6571fcedd68bc3899243da9dee46f1ef
 });
 
 // 6. Admin Routes (Kelola Parfum & Kelola Brand)
