@@ -39,3 +39,4 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/perfumes/create', [PerfumeController::class, 'create'])->name('perfumes.create');
     Route::post('/perfumes', [PerfumeController::class, 'store'])->name('perfumes.store');
 });
+Route::get('/parfum/{id_parfum}', [PerfumeController::class, 'show'])->name('perfumes.show');
