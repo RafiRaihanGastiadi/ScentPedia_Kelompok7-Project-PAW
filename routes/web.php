@@ -1,4 +1,5 @@
 <?php
+
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\PerfumeController;
 use App\Http\Controllers\AuthController;
@@ -11,7 +12,7 @@ Route::get('/', function () {
 });
 
 Route::get('/katalog', [CatalogController::class, 'index'])->name('catalog.index');
-Route::get('/parfum/{id_parfum}', [PerfumeController::class, 'show'])->name('perfumes.show');
+Route::get('/katalog/{id}', [CatalogController::class, 'show'])->name('perfumes.show');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -25,7 +26,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
-        Route::prefix('wishlist')->name('wishlist.')->group(function () {
+    
+    Route::prefix('wishlist')->name('wishlist.')->group(function () {
         Route::get('/', [WishlistController::class, 'index'])->name('index');
         Route::post('/{perfume}', [WishlistController::class, 'store'])->name('store');
         Route::delete('/{perfume}', [WishlistController::class, 'destroy'])->name('destroy');
@@ -37,3 +39,4 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/perfumes/create', [PerfumeController::class, 'create'])->name('perfumes.create');
     Route::post('/perfumes', [PerfumeController::class, 'store'])->name('perfumes.store');
 });
+Route::get('/parfum/{id_parfum}', [PerfumeController::class, 'show'])->name('perfumes.show');
