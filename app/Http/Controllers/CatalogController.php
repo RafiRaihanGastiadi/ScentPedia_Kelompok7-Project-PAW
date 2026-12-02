@@ -10,36 +10,33 @@ class CatalogController extends Controller
 {
     public function index(Request $request)
     {
-    $q = trim((string) $request->query('q', ''));
-    $perfumes = Perfume::with('brand')
-        ->when($q !== '', function ($query) use ($q) {
+        $q = trim((string) $request->query('q', ''));
+        $query = Perfume::with('brand');
+
+        // Filter berdasarkan kata kunci pencarian (q) / Nama Brand
+        if ($q !== '') {
             $query->where(function ($w) use ($q) {
                 $w->where('name', 'like', "%{$q}%")
                   ->orWhereHas('brand', fn ($b) => $b->where('name', 'like', "%{$q}%"));
             });
-        })
-        ->latest()
-        ->paginate(12)
-        ->withQueryString();   // supaya pencarian tetap aktif saat pindah halaman
+        }
 
-    return view('catalog.index', compact('perfumes', 'q'));
-
-        $query = Perfume::with('brand');
-
+        // Filter eksplisit berdasarkan brand_id (jika ada)
         if ($request->filled('brand_id')) {
             $query->where('brand_id', $request->brand_id);
         }
 
+        // Filter berdasarkan occasion (jika ada)
         if ($request->has('occasion') && is_array($request->occasion)) {
-            $query->where(function ($q) use ($request) {
+            $query->where(function ($w) use ($request) {
                 foreach ($request->occasion as $occ) {
-                    $q->orWhere('occasion', 'LIKE', '%' . $occ . '%');
+                    $w->orWhere('occasion', 'LIKE', '%' . $occ . '%');
                 }
             });
         }
 
+        // Sorting
         $sort = $request->get('sort', 'latest'); 
-
         switch ($sort) {
             case 'price_low':
                 $query->orderBy('price_range', 'asc');
@@ -53,16 +50,14 @@ class CatalogController extends Controller
                 break;
         }
 
-        $perfumes = $query->paginate(9)->withQueryString();
-        
+        $perfumes = $query->paginate(12)->withQueryString();
         $brands = Brand::all();
 
-        return view('perfumes.index', compact('perfumes', 'brands'));
+        return view('catalog.index', compact('perfumes', 'brands', 'q'));
     }
-    
+
     public function show($id)
-{
-    // Halaman detail parfum (piramida aroma, harga per varian, ulasan, wishlist
-    return app(\App\Http\Controllers\PerfumeDetailController::class)->show($id);
-}
+    {
+        return app(\App\Http\Controllers\PerfumeDetailController::class)->show($id);
+    }
 }
