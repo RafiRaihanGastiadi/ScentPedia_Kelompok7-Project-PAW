@@ -6,16 +6,24 @@
         </button>
         <div class="collapse navbar-collapse" id="navbarNav">
             <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                <li class="nav-item"><a class="nav-link active" href="/">Beranda</a></li>
-                <li class="nav-item"><a class="nav-link {{ request()->routeIs('catalog.*') ? 'active' : '' }}" href="{{ route('catalog.index') }}">Katalog Parfum</a></li>
-                <li class="nav-item"><a class="nav-link" href="#">Brand</a></li>
-                <li class="nav-item"><a class="nav-link {{ request()->routeIs('wishlist.*') ? 'active' : '' }}" href="{{ route('wishlist.index') }}">Wishlist</a></li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->is('/') ? 'active' : '' }}" href="/">Beranda</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('catalog.*') ? 'active' : '' }}" href="{{ route('catalog.index') }}">Katalog Parfum</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('brands.*') ? 'active' : '' }}" href="{{ route('brands.index') }}">Brand</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('wishlist.*') ? 'active' : '' }}" href="{{ route('wishlist.index') }}">Wishlist</a>
+                </li>
             </ul>
-            <form action="{{ route('catalog.index') }}" method="GET" role="search">
-    <input type="search" name="q" value="{{ request('q') }}"
-           class="form-control" placeholder="Cari parfum/brand..."
-           aria-label="Cari parfum atau brand">
-</form>
+            <form action="{{ route('catalog.index') }}" method="GET" role="search" class="me-3">
+                <input type="search" name="q" value="{{ request('q') }}"
+                       class="form-control" placeholder="Cari parfum/brand..."
+                       aria-label="Cari parfum atau brand">
+            </form>
             <div class="d-flex align-items-center gap-2">
                 @guest
                     <a href="{{ route('login') }}" class="btn btn-outline-warning btn-sm">Login</a>
@@ -24,8 +32,11 @@
 
                 @auth
                     @if(Auth::user()->role === 'admin')
-                        <a href="{{ route('admin.perfumes.index') }}" class="btn btn-outline-warning btn-sm me-1">
-                            <i class="fas fa-cog me-1"></i> Kelola Parfum
+                        <a href="{{ route('admin.perfumes.index') }}" class="btn btn-outline-warning btn-sm">
+                            <i class="fas fa-box me-1"></i> Kelola Parfum
+                        </a>
+                        <a href="{{ route('admin.brands.index') }}" class="btn btn-outline-warning btn-sm me-1">
+                            <i class="fas fa-tags me-1"></i> Kelola Brand
                         </a>
                     @endif
 
