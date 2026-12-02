@@ -7,12 +7,16 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\WishlistController;
 
+Route::get('/parfum/{id_parfum}', [PerfumeController::class, 'show'])->name('perfumes.show');
+
+
 
 Route::get('/', function () {
     return view('welcome');
 });
 
 Route::get('/katalog', [CatalogController::class, 'index'])->name('catalog.index');
+Route::get('/parfum/{id_parfum}', [PerfumeController::class, 'show'])->name('perfumes.show');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -37,4 +41,6 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/perfumes', [PerfumeController::class, 'index'])->name('perfumes.index');
     Route::get('/perfumes/create', [PerfumeController::class, 'create'])->name('perfumes.create');
     Route::post('/perfumes', [PerfumeController::class, 'store'])->name('perfumes.store');
+
+    
 });
