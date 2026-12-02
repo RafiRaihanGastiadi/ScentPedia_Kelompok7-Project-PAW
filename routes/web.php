@@ -1,17 +1,10 @@
 <?php
-
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\PerfumeController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\WishlistController;
-
-
-
-Route::get('/', function () {
-    return view('welcome');
-});
 
 Route::get('/', function () {
     return view('welcome');
@@ -43,6 +36,4 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/perfumes', [PerfumeController::class, 'index'])->name('perfumes.index');
     Route::get('/perfumes/create', [PerfumeController::class, 'create'])->name('perfumes.create');
     Route::post('/perfumes', [PerfumeController::class, 'store'])->name('perfumes.store');
-
-    
 });
