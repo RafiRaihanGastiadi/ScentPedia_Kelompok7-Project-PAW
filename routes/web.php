@@ -7,7 +7,6 @@ use App\Http\Controllers\Admin\BrandController as AdminBrandController;
 use App\Http\Controllers\Admin\ReviewModerationController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\WishlistController;
 use App\Http\Controllers\PerfumeDetailController;
 use App\Http\Controllers\BrandController;
@@ -22,7 +21,9 @@ Route::get('/', function () {
 
 // 2. Halaman Katalog & Detail Parfum
 Route::get('/katalog', [CatalogController::class, 'index'])->name('catalog.index');
-Route::get('/parfum/{id_parfum}', [PerfumeDetailController::class, 'show'])->name('perfumes.show');
+Route::get('/katalog', function () {
+    return redirect()->route('home');
+})->name('catalog.index');
 
 // 3. Halaman Brand Publik (Daftar & Detail Brand)
 Route::get('/brand', [BrandController::class, 'index'])->name('brands.index');
