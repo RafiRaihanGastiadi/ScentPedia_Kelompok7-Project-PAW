@@ -7,7 +7,6 @@ use App\Http\Controllers\Admin\BrandController as AdminBrandController;
 use App\Http\Controllers\Admin\ReviewModerationController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\WishlistController;
 use App\Http\Controllers\PerfumeDetailController;
 use App\Http\Controllers\BrandController;
 use App\Http\Controllers\ReviewController;
@@ -18,12 +17,11 @@ Route::get('/', function () {
     return view('welcome', compact('featuredPerfumes'));
 })->name('home');
 
-
 // 2. Halaman Katalog & Detail Parfum
-Route::get('/katalog', [CatalogController::class, 'index'])->name('catalog.index');
 Route::get('/katalog', function () {
     return redirect()->route('home');
 })->name('catalog.index');
+Route::get('/parfum/{id_parfum}', [PerfumeDetailController::class, 'show'])->name('perfumes.show');
 
 // 3. Halaman Brand Publik (Daftar & Detail Brand)
 Route::get('/brand', [BrandController::class, 'index'])->name('brands.index');
@@ -46,14 +44,14 @@ Route::middleware('auth')->group(function () {
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
 
-    // Wishlist Management
+    // Wishlist Management (Sementara redirect ke home sebelum controller digabung)
     Route::prefix('wishlist')->name('wishlist.')->group(function () {
-        Route::get('/', [WishlistController::class, 'index'])->name('index');
-        Route::post('/{perfume}', [WishlistController::class, 'store'])->name('store');
-        Route::delete('/{perfume}', [WishlistController::class, 'destroy'])->name('destroy');
+        Route::get('/', function () {
+            return redirect()->route('home');
+        })->name('index');
     });
 
-    // Ulasan Produk (User) — berada di LUAR grup wishlist
+    // Ulasan Produk (User) - berada di LUAR grup wishlist
     Route::post('/parfum/{perfume}/reviews', [ReviewController::class, 'store'])->name('reviews.store');
     Route::delete('/reviews/{review}', [ReviewController::class, 'destroy'])->name('reviews.destroy');
 });
