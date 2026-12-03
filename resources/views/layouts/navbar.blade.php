@@ -1,5 +1,5 @@
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm py-3">
-    <div class="container">
+    <div class="container-fluid px-4">
         <a class="navbar-brand fw-bold fs-4 text-warning me-4" href="/">ScentPedia</a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
             <span class="navbar-toggler-icon"></span>
@@ -23,11 +23,11 @@
 
             <form action="{{ route('catalog.index') }}" method="GET" role="search" class="me-lg-3 my-2 my-lg-0">
                 <input type="search" name="q" value="{{ request('q') }}"
-                    class="form-control form-control-sm" style="width: 190px;"
+                    class="form-control form-control-sm" style="width: 180px;"
                     placeholder="Cari parfum/brand..." aria-label="Cari parfum atau brand">
             </form>
 
-            <div class="d-flex align-items-center gap-2 flex-wrap">
+            <div class="d-flex align-items-center gap-2 ms-lg-auto">
                 @guest
                     <a href="{{ route('login') }}" class="btn btn-outline-warning btn-sm text-nowrap">Login</a>
                     <a href="{{ route('register') }}" class="btn btn-warning btn-sm fw-semibold text-nowrap">Register</a>
