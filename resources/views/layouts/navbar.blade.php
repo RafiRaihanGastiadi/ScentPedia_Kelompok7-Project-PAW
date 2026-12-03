@@ -6,6 +6,10 @@
         </button>
         <div class="collapse navbar-collapse" id="navbarNav">
             <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item"><a class="nav-link active" href="/">Beranda</a></li>
+                <li class="nav-item"><a class="nav-link" href="#">Katalog Parfum</a></li>
+                <li class="nav-item"><a class="nav-link" href="#">Brand</a></li>
+                <li class="nav-item"><a class="nav-link" href="#">Wishlist</a></li>
                 <li class="nav-item">
                     <a class="nav-link {{ request()->is('/') ? 'active' : '' }}" href="/">Beranda</a>
                 </li>

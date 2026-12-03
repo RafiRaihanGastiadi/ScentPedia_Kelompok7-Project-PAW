@@ -19,6 +19,7 @@ Route::get('/', function () {
     return view('welcome', compact('featuredPerfumes'));
 })->name('home');
 
+
 // 2. Halaman Katalog & Detail Parfum
 Route::get('/katalog', [CatalogController::class, 'index'])->name('catalog.index');
 Route::get('/parfum/{id_parfum}', [PerfumeDetailController::class, 'show'])->name('perfumes.show');
