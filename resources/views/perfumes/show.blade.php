@@ -22,7 +22,16 @@
         'middle' => ['label' => 'Tengah', 'hint' => 'Inti aroma, 2–4 jam',        'points' => '103.3,90 196.7,90 243.3,170 56.7,170', 'ty' => 134],
         'base'   => ['label' => 'Dasar',  'hint' => 'Jejak yang bertahan',        'points' => '56.7,170 243.3,170 290,250 10,250',   'ty' => 215],
     ];
-    $pyramid = $perfume->pyramid;
+
+    $parseNotes = fn ($val) => is_array($val)
+        ? $val
+        : array_values(array_filter(array_map('trim', explode(',', (string) $val))));
+
+    $pyramid = is_array($perfume->pyramid) ? $perfume->pyramid : [
+        'top'    => $parseNotes($perfume->top_notes ?? ''),
+        'middle' => $parseNotes($perfume->middle_notes ?? ''),
+        'base'   => $parseNotes($perfume->base_notes ?? ''),
+    ];
 
     // Varian harga
     $variants   = $perfume->variants;
@@ -170,7 +179,7 @@
             @endif
         </div>
         <div>
-            <p class="sp-brand">{{ $perfume->brand_name }}</p>
+            <p class="sp-brand">{{ $perfume->brand_name ?? $perfume->brand->name ?? '' }}</p>
             <h1>{{ $perfume->name }}</h1>
 
             <div class="sp-hero-rating">
