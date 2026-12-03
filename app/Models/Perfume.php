@@ -12,4 +12,19 @@ class Perfume extends Model
     {
         return $this->belongsTo(Brand::class);
     }
+
+    public function reviews()
+    {
+        return $this->hasMany(Review::class);
+    }
+
+    public function variants()
+    {
+        return $this->hasMany(PerfumeVariant::class);
+    }
+
+    public function wishlists()
+    {
+        return $this->hasMany(Wishlist::class);
+    }
 }
