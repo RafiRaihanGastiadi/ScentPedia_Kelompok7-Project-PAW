@@ -27,4 +27,9 @@ class Perfume extends Model
     {
         return $this->hasMany(Wishlist::class);
     }
+
+    public function wishlistedBy()
+    {
+        return $this->belongsToMany(User::class, 'wishlists', 'perfume_id', 'user_id')->withTimestamps();
+    }
 }
