@@ -10,6 +10,8 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PerfumeDetailController;
 use App\Http\Controllers\BrandController;
 use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\WishlistController;
 
 // 1. Halaman Beranda (Home)
 Route::get('/', function () {
@@ -18,9 +20,7 @@ Route::get('/', function () {
 })->name('home');
 
 // 2. Halaman Katalog & Detail Parfum
-Route::get('/katalog', function () {
-    return redirect()->route('home');
-})->name('catalog.index');
+Route::get('/katalog', [CatalogController::class, 'index'])->name('catalog.index');
 Route::get('/parfum/{id_parfum}', [PerfumeDetailController::class, 'show'])->name('perfumes.show');
 
 // 3. Halaman Brand Publik (Daftar & Detail Brand)
@@ -44,11 +44,11 @@ Route::middleware('auth')->group(function () {
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
 
-    // Wishlist Management (Sementara redirect ke home sebelum controller digabung)
+    // Wishlist Management
     Route::prefix('wishlist')->name('wishlist.')->group(function () {
-        Route::get('/', function () {
-            return redirect()->route('home');
-        })->name('index');
+        Route::get('/', [WishlistController::class, 'index'])->name('index');
+        Route::post('/{perfume}', [WishlistController::class, 'store'])->name('store');
+        Route::delete('/{perfume}', [WishlistController::class, 'destroy'])->name('destroy');
     });
 
     // Ulasan Produk (User) - berada di LUAR grup wishlist
