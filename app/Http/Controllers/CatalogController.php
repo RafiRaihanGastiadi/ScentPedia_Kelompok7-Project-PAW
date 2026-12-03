@@ -135,7 +135,7 @@ class CatalogController extends Controller
                 break;
         }
 
-        $perfumes = $query->paginate(12)->withQueryString();
+        $perfumes = Perfume::with(['brand', 'variants'])->paginate(12);
         $brands = Brand::all();
 
         $brandTypeOptions = ['Lokal', 'Designer', 'Niche', 'Timur Tengah'];

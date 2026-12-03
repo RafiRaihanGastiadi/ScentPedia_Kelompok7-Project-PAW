@@ -30,7 +30,9 @@ return new class extends Migration
      * Reverse the migrations.
      */
     public function down(): void
-    {
-        Schema::dropIfExists('perfumes');
-    }
+{
+    Schema::disableForeignKeyConstraints();
+    Schema::dropIfExists('perfumes');
+    Schema::enableForeignKeyConstraints();
+}
 };
