@@ -32,11 +32,14 @@
 
                 @auth
                     @if(Auth::user()->role === 'admin')
-                        <a href="{{ route('admin.perfumes.index') }}" class="btn btn-outline-warning btn-sm">
+                        <a href="{{ route('admin.perfumes.index') }}" class="btn btn-outline-warning btn-sm {{ request()->routeIs('admin.perfumes.*') ? 'active' : '' }}">
                             <i class="fas fa-box me-1"></i> Kelola Parfum
                         </a>
-                        <a href="{{ route('admin.brands.index') }}" class="btn btn-outline-warning btn-sm me-1">
+                        <a href="{{ route('admin.brands.index') }}" class="btn btn-outline-warning btn-sm {{ request()->routeIs('admin.brands.*') ? 'active' : '' }}">
                             <i class="fas fa-tags me-1"></i> Kelola Brand
+                        </a>
+                        <a href="{{ route('admin.reviews.index') }}" class="btn btn-outline-warning btn-sm me-1 {{ request()->routeIs('admin.reviews.*') ? 'active' : '' }}">
+                            <i class="fas fa-comments me-1"></i> Moderasi Ulasan
                         </a>
                     @endif
 
