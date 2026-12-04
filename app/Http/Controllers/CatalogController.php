@@ -12,24 +12,27 @@ class CatalogController extends Controller
     {
         $q = trim((string) $request->query('q', ''));
 
-        $query = Perfume::with('brand')
+        $query = Perfume::with(['brand', 'variants'])
             ->withCount('reviews')
             ->withAvg('reviews', 'rating');
 
-        // 1. Filter kata kunci pencarian (q) / Nama Brand (Bawaan Tim)
+        // 1. Filter kata kunci pencarian (q) / Nama Brand / Catatan Aroma
         if ($q !== '') {
             $query->where(function ($w) use ($q) {
                 $w->where('name', 'like', "%{$q}%")
+                  ->orWhere('top_notes', 'like', "%{$q}%")
+                  ->orWhere('middle_notes', 'like', "%{$q}%")
+                  ->orWhere('base_notes', 'like', "%{$q}%")
                   ->orWhereHas('brand', fn ($b) => $b->where('name', 'like', "%{$q}%"));
             });
         }
 
-        // 2. Filter eksplisit berdasarkan brand_id (Bawaan Tim)
+        // 2. Filter eksplisit berdasarkan brand_id
         if ($request->filled('brand_id')) {
             $query->where('brand_id', $request->brand_id);
         }
 
-        // 3. Filter berdasarkan occasion (Bawaan Tim)
+        // 3. Filter berdasarkan occasion
         if ($request->has('occasion') && is_array($request->occasion)) {
             $query->where(function ($w) use ($request) {
                 foreach ($request->occasion as $occ) {
@@ -38,7 +41,6 @@ class CatalogController extends Controller
             });
         }
 
-        // 4. Filter Tipe Brand (Lokal, Designer, Niche, Timur Tengah)
         // 4. Filter Tipe Brand (Lokal, Designer, Niche, Timur Tengah)
         if ($request->filled('brand_types') && is_array($request->brand_types)) {
             $brandTypes = $request->brand_types;
@@ -81,7 +83,7 @@ class CatalogController extends Controller
                 'Oud'      => ['Oud', 'Agarwood', 'Incense', 'Frankincense', 'Myrrh', 'Oriental', 'Saffron'],
                 'Floral'   => ['Floral', 'Rose', 'Jasmine', 'Iris', 'Tuberose', 'Lily', 'Freesia', 'Peony', 'Neroli', 'Violet', 'Lavender'],
                 'Amber'    => ['Amber', 'Cinnamon', 'Nutmeg', 'Cardamom', 'Pepper', 'Clove', 'Spicy', 'Tobacco'],
-                'Fresh'    => ['Fresh', 'Aquatic', 'Marine', 'Sea Salt','White Musk', 'Green Tea', 'Mint', 'Water'],
+                'Fresh'    => ['Fresh', 'Aquatic', 'Marine', 'Sea Salt', 'White Musk', 'Green Tea', 'Mint', 'Water'],
             ];
 
             $keywords = $noteMap[$request->note] ?? [$request->note];
@@ -117,7 +119,7 @@ class CatalogController extends Controller
             }
         }
 
-        // 7. Sorting (Bawaan Tim + Rating Tertinggi)
+        // 7. Sorting
         $sort = $request->get('sort', 'latest');
         switch ($sort) {
             case 'price_low':
@@ -135,7 +137,7 @@ class CatalogController extends Controller
                 break;
         }
 
-        $perfumes = Perfume::with(['brand', 'variants'])->paginate(12);
+        $perfumes = $query->paginate(12)->appends($request->query());
         $brands = Brand::all();
 
         $brandTypeOptions = ['Lokal', 'Designer', 'Niche', 'Timur Tengah'];

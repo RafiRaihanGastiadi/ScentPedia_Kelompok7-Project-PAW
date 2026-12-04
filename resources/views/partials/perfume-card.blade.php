@@ -1,21 +1,26 @@
 <div class="card h-100">
     @php
-        $img = $perfume->image ?? $perfume->gambar ?? null;
+        $rawImg = $perfume->image ?? $perfume->gambar ?? null;
+        $img = (is_string($rawImg) && trim($rawImg) !== '' && trim($rawImg) !== '-') ? trim($rawImg) : null;
+        $placeholderImg = 'https://placehold.co/400x400/18181b/ffc107?text=Parfum';
+        $imgSrc = $placeholderImg;
+
         if ($img) {
-            $cleanPath = ltrim($img, '/');
-            if (str_starts_with($cleanPath, 'http')) {
+            $cleanPath = ltrim(str_replace('\\', '/', $img), '/');
+            $basename = basename($cleanPath);
+            $storageRelative = preg_replace('#^storage/#', '', $cleanPath);
+
+            if (str_starts_with($cleanPath, 'http://') || str_starts_with($cleanPath, 'https://')) {
                 $imgSrc = $cleanPath;
             } elseif (file_exists(public_path($cleanPath))) {
                 $imgSrc = asset($cleanPath);
-            } elseif (file_exists(public_path('uploads/perfumes/' . basename($cleanPath)))) {
-                $imgSrc = asset('uploads/perfumes/' . basename($cleanPath));
-            } elseif (str_starts_with($cleanPath, 'storage/')) {
-                $imgSrc = asset($cleanPath);
-            } else {
-                $imgSrc = asset('storage/' . $cleanPath);
+            } elseif (file_exists(public_path('storage/uploads/perfumes/' . $basename))) {
+                $imgSrc = asset('storage/uploads/perfumes/' . $basename);
+            } elseif (file_exists(public_path('uploads/perfumes/' . $basename))) {
+                $imgSrc = asset('uploads/perfumes/' . $basename);
+            } elseif (file_exists(storage_path('app/public/' . $storageRelative))) {
+                $imgSrc = asset('storage/' . $storageRelative);
             }
-        } else {
-            $imgSrc = 'https://placehold.co/400x400/18181b/ffc107?text=Parfum';
         }
 
         $namaParfum = $perfume->name ?? '-';
@@ -38,7 +43,7 @@
     <a href="{{ $detailUrl }}" class="text-decoration-none">
         <img src="{{ $imgSrc }}"
              class="card-img-top" alt="{{ $namaParfum }}"
-             onerror="this.onerror=null;this.src='https://placehold.co/400x400/18181b/ffc107?text=Parfum';"
+             onerror="this.onerror=null;this.src='{{ $placeholderImg }}';"
              style="aspect-ratio:1/1;object-fit:cover">
     </a>
 

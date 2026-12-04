@@ -15,9 +15,11 @@
                 <div class="text-center">
                     @if($brand->logo_path)
                         @php
-                            $logoSrc = (Str::startsWith($brand->logo_path, 'http') || Str::startsWith($brand->logo_path, 'data:'))
-                                ? $brand->logo_path 
-                                : asset('storage/' . $brand->logo_path);
+                            $cleanLogo = ltrim(str_replace('\\', '/', $brand->logo_path), '/');
+                            $logoRelative = preg_replace('#^storage/#', '', $cleanLogo);
+                            $logoSrc = (Str::startsWith($cleanLogo, ['http://', 'https://', 'data:']))
+                                ? $cleanLogo
+                                : asset('storage/' . $logoRelative);
                         @endphp
                         <img src="{{ $logoSrc }}" alt="{{ $brand->name }}" class="rounded bg-white p-2 object-fit-contain shadow-sm" style="width: 120px; height: 120px;" onerror="this.onerror=null; this.src='https://placehold.co/120x120/ffc107/1e1e1e?text={{ strtoupper(substr($brand->name, 0, 2)) }}';">
                     @else
@@ -61,15 +63,33 @@
     
     <div class="row g-4">
         @forelse($brand->perfumes as $perfume)
+            @php
+                $rawImg = $perfume->image ?? $perfume->image_url ?? $perfume->gambar ?? null;
+                $img = (is_string($rawImg) && trim($rawImg) !== '' && trim($rawImg) !== '-') ? trim($rawImg) : null;
+                $imgSrc = null;
+
+                if ($img) {
+                    $cleanPath = ltrim(str_replace('\\', '/', $img), '/');
+                    $basename = basename($cleanPath);
+                    $storageRelative = preg_replace('#^storage/#', '', $cleanPath);
+
+                    if (str_starts_with($cleanPath, 'http://') || str_starts_with($cleanPath, 'https://') || str_starts_with($cleanPath, 'data:')) {
+                        $imgSrc = $cleanPath;
+                    } elseif (file_exists(public_path($cleanPath))) {
+                        $imgSrc = asset($cleanPath);
+                    } elseif (file_exists(public_path('storage/uploads/perfumes/' . $basename))) {
+                        $imgSrc = asset('storage/uploads/perfumes/' . $basename);
+                    } elseif (file_exists(public_path('uploads/perfumes/' . $basename))) {
+                        $imgSrc = asset('uploads/perfumes/' . $basename);
+                    } elseif (file_exists(storage_path('app/public/' . $storageRelative))) {
+                        $imgSrc = asset('storage/' . $storageRelative);
+                    }
+                }
+            @endphp
             <div class="col-6 col-md-4 col-lg-3">
                 <div class="card h-100 bg-dark text-light border-secondary shadow-sm overflow-hidden">
                     <div class="bg-secondary bg-opacity-25 text-center d-flex align-items-center justify-content-center p-2" style="height: 200px;">
-                        @if($perfume->image_url)
-                            @php
-                                $imgSrc = (Str::startsWith($perfume->image_url, 'http') || Str::startsWith($perfume->image_url, 'data:'))
-                                    ? $perfume->image_url 
-                                    : asset('storage/' . $perfume->image_url);
-                            @endphp
+                        @if($imgSrc)
                             <img src="{{ $imgSrc }}" class="card-img-top object-fit-contain w-100 h-100" alt="{{ $perfume->name }}" onerror="this.onerror=null; this.src='https://placehold.co/300x300/1e1e1e/ffc107?text=ScentPedia';">
                         @else
                             <div class="d-flex flex-column align-items-center justify-content-center text-muted py-4">

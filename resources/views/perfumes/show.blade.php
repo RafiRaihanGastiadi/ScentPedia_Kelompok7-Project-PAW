@@ -38,6 +38,29 @@
     $maxPrice   = max($variants->max('price_max'), 1);
     $lowest     = $variants->min('price_min');
     $priceDate  = $variants->max('price_updated_at');
+
+    // Resolusi path gambar produk parfum
+    $rawImg = $perfume->image ?? $perfume->image_url ?? $perfume->gambar ?? null;
+    $img = (is_string($rawImg) && trim($rawImg) !== '' && trim($rawImg) !== '-') ? trim($rawImg) : null;
+    $perfumeImgSrc = null;
+
+    if ($img) {
+        $cleanPath = ltrim(str_replace('\\', '/', $img), '/');
+        $basename = basename($cleanPath);
+        $storageRelative = preg_replace('#^storage/#', '', $cleanPath);
+
+        if (str_starts_with($cleanPath, 'http://') || str_starts_with($cleanPath, 'https://') || str_starts_with($cleanPath, 'data:')) {
+            $perfumeImgSrc = $cleanPath;
+        } elseif (file_exists(public_path($cleanPath))) {
+            $perfumeImgSrc = asset($cleanPath);
+        } elseif (file_exists(public_path('storage/uploads/perfumes/' . $basename))) {
+            $perfumeImgSrc = asset('storage/uploads/perfumes/' . $basename);
+        } elseif (file_exists(public_path('uploads/perfumes/' . $basename))) {
+            $perfumeImgSrc = asset('uploads/perfumes/' . $basename);
+        } elseif (file_exists(storage_path('app/public/' . $storageRelative))) {
+            $perfumeImgSrc = asset('storage/' . $storageRelative);
+        }
+    }
 @endphp
 
 @section('content')
@@ -60,10 +83,34 @@
     .sp-flash { margin: 0 0 20px; padding: 10px 14px; border-radius: 4px; background: #2a2410; border: 1px solid #5c4a0a; color: var(--sp-yellow); font-size: 14px; }
 
     /* Hero */
-    .sp-hero { display: grid; grid-template-columns: 240px 1fr; gap: 32px; align-items: center; margin-bottom: 28px; }
-    .sp-bottle { aspect-ratio: 4 / 5; background: var(--sp-surface); border: 1px solid var(--sp-line); border-radius: 6px; overflow: hidden; display: grid; place-items: center; }
-    .sp-bottle img { width: 100%; height: 100%; object-fit: cover; }
-    .sp-bottle span { font-size: 88px; font-weight: 700; color: var(--sp-line); }
+    .sp-hero { display: grid; grid-template-columns: 260px 1fr; gap: 32px; align-items: center; margin-bottom: 28px; }
+    .sp-bottle {
+        width: 100%;
+        min-height: 260px;
+        max-height: 340px;
+        padding: 14px;
+        background: #ffffff;
+        border: 1px solid var(--sp-line);
+        border-radius: 8px;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .sp-bottle.is-fallback {
+        aspect-ratio: 4 / 5;
+        max-height: 320px;
+        background: var(--sp-surface);
+    }
+    .sp-bottle img {
+        display: block;
+        max-width: 100%;
+        max-height: 290px;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+    }
+    .sp-bottle span { font-size: 88px; font-weight: 700; color: var(--sp-line); line-height: 1; }
     .sp-brand { margin: 0 0 4px; color: var(--sp-yellow); font-weight: 600; }
     .sp-detail h1 { margin: 0 0 10px; font-size: clamp(30px, 5vw, 44px); line-height: 1.1; font-weight: 700; color: #fff; }
     .sp-hero-rating { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 14px; color: var(--sp-muted); }
@@ -155,7 +202,8 @@
 
     @media (max-width: 720px) {
         .sp-hero, .sp-pyr, .sp-rating { grid-template-columns: 1fr; gap: 24px; }
-        .sp-bottle { max-width: 200px; }
+        .sp-bottle { max-width: 240px; }
+        .sp-bottle.is-fallback { max-width: 200px; }
         .sp-pyr svg { max-width: 300px; }
         .sp-variant { grid-template-columns: 1fr auto; }
         .sp-variant .sp-bar { grid-column: 1 / -1; order: 3; }
@@ -163,7 +211,7 @@
 </style>
 
 <div class="sp-detail">
-    <a class="sp-back" href="{{ url()->previous() }}">&larr; Kembali</a>
+    <a class="sp-back" href="{{ url()->previous() }}">← Kembali</a>
 
     @if (session('status'))
         <p class="sp-flash" role="status">{{ session('status') }}</p>
@@ -171,9 +219,12 @@
 
     {{-- Hero: profil singkat, rating, tombol wishlist --}}
     <header class="sp-hero">
-        <div class="sp-bottle">
-            @if ($perfume->image_url)
-                <img src="{{ $perfume->image_url }}" alt="Botol {{ $perfume->name }}">
+        <div class="sp-bottle {{ $perfumeImgSrc ? '' : 'is-fallback' }}" id="sp-bottle-box">
+            @if ($perfumeImgSrc)
+                <img src="{{ $perfumeImgSrc }}"
+                     alt="Botol {{ $perfume->name }}"
+                     onerror="this.remove(); var box = document.getElementById('sp-bottle-box'); box.classList.add('is-fallback'); var fb = document.getElementById('sp-bottle-fallback'); if (fb) fb.style.display = 'inline';">
+                <span id="sp-bottle-fallback" style="display: none;">{{ mb_substr($perfume->name, 0, 1) }}</span>
             @else
                 <span>{{ mb_substr($perfume->name, 0, 1) }}</span>
             @endif
@@ -407,10 +458,10 @@
                 @if ($reviews->hasPages())
                     <nav class="sp-pager" aria-label="Halaman ulasan">
                         @if ($reviews->previousPageUrl())
-                            <a href="{{ $reviews->previousPageUrl() }}">&larr; Lebih baru</a>
+                            <a href="{{ $reviews->previousPageUrl() }}">← Lebih baru</a>
                         @else <span></span> @endif
                         @if ($reviews->nextPageUrl())
-                            <a href="{{ $reviews->nextPageUrl() }}">Lebih lama &rarr;</a>
+                            <a href="{{ $reviews->nextPageUrl() }}">Lebih lama →</a>
                         @endif
                     </nav>
                 @endif
