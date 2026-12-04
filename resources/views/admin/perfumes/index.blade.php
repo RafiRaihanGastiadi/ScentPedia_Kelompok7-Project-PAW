@@ -29,13 +29,37 @@
                 <tbody>
                     @forelse($perfumes as $perfume)
                         @php
-                            // Mengambil path gambar dari image_path atau image
-                            $imagePath = $perfume->image_path ?? $perfume->image;
+                            $rawImg = $perfume->image_path ?? $perfume->image ?? $perfume->image_url ?? $perfume->gambar ?? null;
+                            $img = (is_string($rawImg) && trim($rawImg) !== '' && trim($rawImg) !== '-') ? trim($rawImg) : null;
+                            $imgSrc = null;
+
+                            if ($img) {
+                                $cleanPath = ltrim(str_replace('\\', '/', $img), '/');
+                                $basename = basename($cleanPath);
+                                $storageRelative = preg_replace('#^storage/#', '', $cleanPath);
+
+                                if (str_starts_with($cleanPath, 'http://') || str_starts_with($cleanPath, 'https://') || str_starts_with($cleanPath, 'data:')) {
+                                    $imgSrc = $cleanPath;
+                                } elseif (file_exists(public_path($cleanPath))) {
+                                    $imgSrc = asset($cleanPath);
+                                } elseif (file_exists(public_path('storage/uploads/perfumes/' . $basename))) {
+                                    $imgSrc = asset('storage/uploads/perfumes/' . $basename);
+                                } elseif (file_exists(public_path('uploads/perfumes/' . $basename))) {
+                                    $imgSrc = asset('uploads/perfumes/' . $basename);
+                                } elseif (file_exists(storage_path('app/public/' . $storageRelative))) {
+                                    $imgSrc = asset('storage/' . $storageRelative);
+                                }
+                            }
                         @endphp
                         <tr>
                             <td>
-                                @if($imagePath)
-                                    <img src="{{ asset('storage/' . ltrim($imagePath, '/')) }}" alt="{{ $perfume->name }}" style="width: 50px; height: 50px; object-fit: cover;" class="rounded">
+                                @if($imgSrc)
+                                    <img src="{{ $imgSrc }}"
+                                         alt="{{ $perfume->name }}"
+                                         style="width: 54px; height: 54px; object-fit: contain; background: #ffffff; padding: 3px;"
+                                         class="rounded"
+                                         onerror="this.remove(); var fb = this.nextElementSibling; if (fb) fb.style.display = 'inline-block';">
+                                    <span class="badge bg-secondary" style="display: none;">No Image</span>
                                 @else
                                     <span class="badge bg-secondary">No Image</span>
                                 @endif

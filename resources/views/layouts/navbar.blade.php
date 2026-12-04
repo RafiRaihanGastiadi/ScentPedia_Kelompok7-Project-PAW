@@ -1,50 +1,52 @@
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm py-3">
-    <div class="container">
-        <a class="navbar-brand fw-bold fs-4 text-warning" href="/">ScentPedia</a>
+    <div class="container-fluid px-4">
+        <a class="navbar-brand fw-bold fs-4 text-warning me-4" href="/">ScentPedia</a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
             <span class="navbar-toggler-icon"></span>
         </button>
+
         <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                <li class="nav-item"><a class="nav-link active" href="/">Beranda</a></li>
-                <li class="nav-item"><a class="nav-link" href="#">Katalog Parfum</a></li>
-                <li class="nav-item"><a class="nav-link" href="#">Brand</a></li>
-                <li class="nav-item"><a class="nav-link" href="#">Wishlist</a></li>
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-lg-3">
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->is('/') ? 'active' : '' }}" href="/">Beranda</a>
+                    <a class="nav-link text-nowrap {{ request()->is('/') ? 'active' : '' }}" href="/">Beranda</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('catalog.*') ? 'active' : '' }}" href="{{ route('catalog.index') }}">Katalog Parfum</a>
+                    <a class="nav-link text-nowrap {{ request()->routeIs('catalog.*') ? 'active' : '' }}" href="{{ route('catalog.index') }}">Katalog Parfum</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('brands.*') ? 'active' : '' }}" href="{{ route('brands.index') }}">Brand</a>
+                    <a class="nav-link text-nowrap {{ request()->routeIs('brands.*') ? 'active' : '' }}" href="{{ route('brands.index') }}">Brand</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('wishlist.*') ? 'active' : '' }}" href="{{ route('wishlist.index') }}">Wishlist</a>
+                    <a class="nav-link text-nowrap {{ request()->routeIs('wishlist.*') ? 'active' : '' }}" href="{{ route('wishlist.index') }}">Wishlist</a>
                 </li>
             </ul>
-            <form action="{{ route('catalog.index') }}" method="GET" role="search" class="me-3">
+
+            <form action="{{ route('catalog.index') }}" method="GET" role="search" class="me-lg-3 my-2 my-lg-0">
                 <input type="search" name="q" value="{{ request('q') }}"
-                       class="form-control" placeholder="Cari parfum/brand..."
-                       aria-label="Cari parfum atau brand">
+                    class="form-control form-control-sm" style="width: 180px;"
+                    placeholder="Cari parfum/brand..." aria-label="Cari parfum atau brand">
             </form>
-            <div class="d-flex align-items-center gap-2">
+
+            <div class="d-flex align-items-center gap-2 ms-lg-auto">
                 @guest
-                    <a href="{{ route('login') }}" class="btn btn-outline-warning btn-sm">Login</a>
-                    <a href="{{ route('register') }}" class="btn btn-warning btn-sm fw-semibold">Register</a>
+                    <a href="{{ route('login') }}" class="btn btn-outline-warning btn-sm text-nowrap">Login</a>
+                    <a href="{{ route('register') }}" class="btn btn-warning btn-sm fw-semibold text-nowrap">Register</a>
                 @endguest
 
                 @auth
                     @if(Auth::user()->role === 'admin')
-                        <a href="{{ route('admin.perfumes.index') }}" class="btn btn-outline-warning btn-sm">
+                        <a href="{{ route('admin.perfumes.index') }}" class="btn btn-outline-warning btn-sm text-nowrap {{ request()->routeIs('admin.perfumes.*') ? 'active' : '' }}">
                             <i class="fas fa-box me-1"></i> Kelola Parfum
                         </a>
-                        <a href="{{ route('admin.brands.index') }}" class="btn btn-outline-warning btn-sm me-1">
+                        <a href="{{ route('admin.brands.index') }}" class="btn btn-outline-warning btn-sm text-nowrap {{ request()->routeIs('admin.brands.*') ? 'active' : '' }}">
                             <i class="fas fa-tags me-1"></i> Kelola Brand
+                        </a>
+                        <a href="{{ route('admin.reviews.index') }}" class="btn btn-outline-warning btn-sm text-nowrap {{ request()->routeIs('admin.reviews.*') ? 'active' : '' }}">
+                            <i class="fas fa-comments me-1"></i> Moderasi Ulasan
                         </a>
                     @endif
 
-                    <a href="{{ route('profile.edit') }}" class="btn btn-dark border-secondary btn-sm d-flex align-items-center gap-2 text-white">
+                    <a href="{{ route('profile.edit') }}" class="btn btn-dark border-secondary btn-sm d-flex align-items-center gap-2 text-white text-nowrap">
                         @if(Auth::user()->avatar)
                             <img src="{{ asset('storage/' . Auth::user()->avatar) }}" alt="Avatar" class="rounded-circle object-fit-cover" width="22" height="22">
                         @else
@@ -57,7 +59,7 @@
 
                     <form action="{{ route('logout') }}" method="POST" class="d-inline m-0">
                         @csrf
-                        <button type="submit" class="btn btn-outline-danger btn-sm">Logout</button>
+                        <button type="submit" class="btn btn-outline-danger btn-sm text-nowrap">Logout</button>
                     </form>
                 @endauth
             </div>

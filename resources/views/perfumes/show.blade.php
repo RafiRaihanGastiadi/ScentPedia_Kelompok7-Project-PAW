@@ -22,13 +22,45 @@
         'middle' => ['label' => 'Tengah', 'hint' => 'Inti aroma, 2–4 jam',        'points' => '103.3,90 196.7,90 243.3,170 56.7,170', 'ty' => 134],
         'base'   => ['label' => 'Dasar',  'hint' => 'Jejak yang bertahan',        'points' => '56.7,170 243.3,170 290,250 10,250',   'ty' => 215],
     ];
-    $pyramid = $perfume->pyramid;
+
+    $parseNotes = fn ($val) => is_array($val)
+        ? $val
+        : array_values(array_filter(array_map('trim', explode(',', (string) $val))));
+
+    $pyramid = is_array($perfume->pyramid) ? $perfume->pyramid : [
+        'top'    => $parseNotes($perfume->top_notes ?? ''),
+        'middle' => $parseNotes($perfume->middle_notes ?? ''),
+        'base'   => $parseNotes($perfume->base_notes ?? ''),
+    ];
 
     // Varian harga
     $variants   = $perfume->variants;
     $maxPrice   = max($variants->max('price_max'), 1);
     $lowest     = $variants->min('price_min');
     $priceDate  = $variants->max('price_updated_at');
+
+    // Resolusi path gambar produk parfum
+    $rawImg = $perfume->image ?? $perfume->image_url ?? $perfume->gambar ?? null;
+    $img = (is_string($rawImg) && trim($rawImg) !== '' && trim($rawImg) !== '-') ? trim($rawImg) : null;
+    $perfumeImgSrc = null;
+
+    if ($img) {
+        $cleanPath = ltrim(str_replace('\\', '/', $img), '/');
+        $basename = basename($cleanPath);
+        $storageRelative = preg_replace('#^storage/#', '', $cleanPath);
+
+        if (str_starts_with($cleanPath, 'http://') || str_starts_with($cleanPath, 'https://') || str_starts_with($cleanPath, 'data:')) {
+            $perfumeImgSrc = $cleanPath;
+        } elseif (file_exists(public_path($cleanPath))) {
+            $perfumeImgSrc = asset($cleanPath);
+        } elseif (file_exists(public_path('storage/uploads/perfumes/' . $basename))) {
+            $perfumeImgSrc = asset('storage/uploads/perfumes/' . $basename);
+        } elseif (file_exists(public_path('uploads/perfumes/' . $basename))) {
+            $perfumeImgSrc = asset('uploads/perfumes/' . $basename);
+        } elseif (file_exists(storage_path('app/public/' . $storageRelative))) {
+            $perfumeImgSrc = asset('storage/' . $storageRelative);
+        }
+    }
 @endphp
 
 @section('content')
@@ -51,10 +83,34 @@
     .sp-flash { margin: 0 0 20px; padding: 10px 14px; border-radius: 4px; background: #2a2410; border: 1px solid #5c4a0a; color: var(--sp-yellow); font-size: 14px; }
 
     /* Hero */
-    .sp-hero { display: grid; grid-template-columns: 240px 1fr; gap: 32px; align-items: center; margin-bottom: 28px; }
-    .sp-bottle { aspect-ratio: 4 / 5; background: var(--sp-surface); border: 1px solid var(--sp-line); border-radius: 6px; overflow: hidden; display: grid; place-items: center; }
-    .sp-bottle img { width: 100%; height: 100%; object-fit: cover; }
-    .sp-bottle span { font-size: 88px; font-weight: 700; color: var(--sp-line); }
+    .sp-hero { display: grid; grid-template-columns: 260px 1fr; gap: 32px; align-items: center; margin-bottom: 28px; }
+    .sp-bottle {
+        width: 100%;
+        min-height: 260px;
+        max-height: 340px;
+        padding: 14px;
+        background: #ffffff;
+        border: 1px solid var(--sp-line);
+        border-radius: 8px;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .sp-bottle.is-fallback {
+        aspect-ratio: 4 / 5;
+        max-height: 320px;
+        background: var(--sp-surface);
+    }
+    .sp-bottle img {
+        display: block;
+        max-width: 100%;
+        max-height: 290px;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+    }
+    .sp-bottle span { font-size: 88px; font-weight: 700; color: var(--sp-line); line-height: 1; }
     .sp-brand { margin: 0 0 4px; color: var(--sp-yellow); font-weight: 600; }
     .sp-detail h1 { margin: 0 0 10px; font-size: clamp(30px, 5vw, 44px); line-height: 1.1; font-weight: 700; color: #fff; }
     .sp-hero-rating { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 14px; color: var(--sp-muted); }
@@ -124,9 +180,30 @@
     .sp-pager a:hover { text-decoration: underline; }
     .sp-muted { color: var(--sp-muted); margin: 0; }
 
+    /* Form & Moderasi Ulasan User */
+    .sp-review-form { padding: 18px; margin-bottom: 20px; background: #141414; border: 1px solid var(--sp-line); border-radius: 6px; }
+    .sp-review-form h3 { margin: 0 0 12px; font-size: 16px; font-weight: 700; color: var(--sp-yellow); }
+    .sp-star-input { display: inline-flex; flex-direction: row-reverse; gap: 4px; margin-bottom: 12px; }
+    .sp-star-input input { display: none; }
+    .sp-star-input label { font-size: 28px; color: #3f3f46; cursor: pointer; line-height: 1; transition: color .15s; }
+    .sp-star-input input:checked ~ label,
+    .sp-star-input label:hover,
+    .sp-star-input label:hover ~ label { color: var(--sp-yellow); }
+    .sp-textarea { width: 100%; padding: 10px 12px; border-radius: 4px; border: 1px solid var(--sp-line); background: var(--sp-surface); color: var(--sp-text); font: inherit; resize: vertical; }
+    .sp-textarea:focus { outline: none; border-color: var(--sp-yellow); }
+    .sp-btn-yellow { padding: 8px 18px; border: 0; border-radius: 4px; background: var(--sp-yellow); color: #111; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .sp-btn-yellow:hover { filter: brightness(1.05); }
+    .sp-btn-danger { padding: 8px 14px; border: 1px solid #dc3545; border-radius: 4px; background: transparent; color: #f87171; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .sp-btn-danger:hover { background: rgba(220, 53, 69, .15); }
+    .sp-mod-alert { padding: 10px 12px; margin-bottom: 12px; border-radius: 4px; background: rgba(220, 53, 69, .12); border: 1px solid rgba(220, 53, 69, .4); color: #fca5a5; font-size: 13px; }
+    .sp-guest-box { padding: 14px 16px; margin-bottom: 20px; border-radius: 4px; background: #141414; border: 1px dashed var(--sp-line); color: var(--sp-muted); font-size: 14px; }
+    .sp-guest-box a { color: var(--sp-yellow); font-weight: 600; text-decoration: none; }
+    .sp-guest-box a:hover { text-decoration: underline; }
+
     @media (max-width: 720px) {
         .sp-hero, .sp-pyr, .sp-rating { grid-template-columns: 1fr; gap: 24px; }
-        .sp-bottle { max-width: 200px; }
+        .sp-bottle { max-width: 240px; }
+        .sp-bottle.is-fallback { max-width: 200px; }
         .sp-pyr svg { max-width: 300px; }
         .sp-variant { grid-template-columns: 1fr auto; }
         .sp-variant .sp-bar { grid-column: 1 / -1; order: 3; }
@@ -134,7 +211,7 @@
 </style>
 
 <div class="sp-detail">
-    <a class="sp-back" href="{{ url()->previous() }}">&larr; Kembali</a>
+    <a class="sp-back" href="{{ url()->previous() }}">← Kembali</a>
 
     @if (session('status'))
         <p class="sp-flash" role="status">{{ session('status') }}</p>
@@ -142,15 +219,18 @@
 
     {{-- Hero: profil singkat, rating, tombol wishlist --}}
     <header class="sp-hero">
-        <div class="sp-bottle">
-            @if ($perfume->image_url)
-                <img src="{{ $perfume->image_url }}" alt="Botol {{ $perfume->name }}">
+        <div class="sp-bottle {{ $perfumeImgSrc ? '' : 'is-fallback' }}" id="sp-bottle-box">
+            @if ($perfumeImgSrc)
+                <img src="{{ $perfumeImgSrc }}"
+                     alt="Botol {{ $perfume->name }}"
+                     onerror="this.remove(); var box = document.getElementById('sp-bottle-box'); box.classList.add('is-fallback'); var fb = document.getElementById('sp-bottle-fallback'); if (fb) fb.style.display = 'inline';">
+                <span id="sp-bottle-fallback" style="display: none;">{{ mb_substr($perfume->name, 0, 1) }}</span>
             @else
                 <span>{{ mb_substr($perfume->name, 0, 1) }}</span>
             @endif
         </div>
         <div>
-            <p class="sp-brand">{{ $perfume->brand_name }}</p>
+            <p class="sp-brand">{{ $perfume->brand_name ?? $perfume->brand->name ?? '' }}</p>
             <h1>{{ $perfume->name }}</h1>
 
             <div class="sp-hero-rating">
@@ -166,25 +246,24 @@
             @endif
 
             @auth
-            @if ($isWishlisted)
-        <form method="POST" action="{{ route('wishlist.destroy', $perfume) }}">
-            @csrf
-            @method('DELETE')
-            <button type="submit" class="sp-wish is-on" aria-pressed="true">
-                <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-                Ada di Wishlist
-            </button>
-        </form>
-    @else
-        <form method="POST" action="{{ route('wishlist.store', $perfume) }}">
-            @csrf
-            <button type="submit" class="sp-wish" aria-pressed="false">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-                Tambah ke Wishlist
-            </button>
-        </form>
-    @endif
-@else
+                @if ($isWishlisted)
+                    <form method="POST" action="{{ route('wishlist.destroy', $perfume) }}">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="sp-wish is-on" aria-pressed="true">
+                            <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                            Ada di Wishlist
+                        </button>
+                    </form>
+                @else
+                    <form method="POST" action="{{ route('wishlist.store', $perfume) }}">
+                        @csrf
+                        <button type="submit" class="sp-wish" aria-pressed="false">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                            Tambah ke Wishlist
+                        </button>
+                    </form>
+                @endif
             @endauth
         </div>
     </header>
@@ -283,6 +362,67 @@
     <section class="sp-card" id="ulasan" aria-labelledby="sp-ulasan">
         <h2 class="sp-card-head" id="sp-ulasan">Ulasan Komunitas</h2>
         <div class="sp-card-body">
+            {{-- Form Tulis / Edit Ulasan --}}
+            @auth
+                <div class="sp-review-form">
+                    <h3>{{ $userReview ? 'Edit Ulasan Anda' : 'Tulis Ulasan Anda' }}</h3>
+
+                    @if ($userReview && $userReview->status === 'hidden')
+                        <div class="sp-mod-alert">
+                            <strong>Ulasan Anda disembunyikan oleh moderator.</strong>
+                            @if ($userReview->moderation_note)
+                                <br>Alasan: {{ $userReview->moderation_note }}
+                            @endif
+                        </div>
+                    @elseif ($userReview && $userReview->status === 'pending')
+                        <div class="sp-flash" style="margin-bottom: 12px;">
+                            Ulasan Anda sedang menunggu peninjauan ulang oleh moderator.
+                        </div>
+                    @endif
+
+                    @if ($errors->any())
+                        <div class="sp-mod-alert">
+                            @foreach ($errors->all() as $error)
+                                <div>{{ $error }}</div>
+                            @endforeach
+                        </div>
+                    @endif
+
+                    <form method="POST" action="{{ route('reviews.store', $perfume->id) }}">
+                        @csrf
+                        @php $selectedRating = old('rating', $userReview->rating ?? 5); @endphp
+                        <div class="sp-star-input" aria-label="Pilih rating bintang">
+                            @for ($i = 5; $i >= 1; $i--)
+                                <input type="radio" name="rating" id="star-{{ $i }}" value="{{ $i }}" {{ (int) $selectedRating === $i ? 'checked' : '' }}>
+                                <label for="star-{{ $i }}" title="{{ $i }} bintang">★</label>
+                            @endfor
+                        </div>
+
+                        <div style="margin-bottom: 12px;">
+                            <textarea name="comment" rows="3" class="sp-textarea" placeholder="Bagikan kesan aroma, ketahanan (longevity), dan pengalaman memakai parfum ini...">{{ old('comment', $userReview->comment ?? '') }}</textarea>
+                        </div>
+
+                        <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+                            <button type="submit" class="sp-btn-yellow">
+                                {{ $userReview ? 'Perbarui Ulasan' : 'Kirim Ulasan' }}
+                            </button>
+                        </div>
+                    </form>
+
+                    @if ($userReview)
+                        <form method="POST" action="{{ route('reviews.destroy', $userReview->id) }}" onsubmit="return confirm('Hapus ulasan Anda untuk parfum ini?')" style="margin-top: 10px;">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="sp-btn-danger">Hapus Ulasan Saya</button>
+                        </form>
+                    @endif
+                </div>
+            @else
+                <div class="sp-guest-box">
+                    Ingin membagikan pengalaman aroma parfum ini? <a href="{{ route('login') }}">Login</a> terlebih dahulu untuk menulis ulasan.
+                </div>
+            @endauth
+
             @if ($count > 0)
                 <div class="sp-rating">
                     <div>
@@ -318,10 +458,10 @@
                 @if ($reviews->hasPages())
                     <nav class="sp-pager" aria-label="Halaman ulasan">
                         @if ($reviews->previousPageUrl())
-                            <a href="{{ $reviews->previousPageUrl() }}">&larr; Lebih baru</a>
+                            <a href="{{ $reviews->previousPageUrl() }}">← Lebih baru</a>
                         @else <span></span> @endif
                         @if ($reviews->nextPageUrl())
-                            <a href="{{ $reviews->nextPageUrl() }}">Lebih lama &rarr;</a>
+                            <a href="{{ $reviews->nextPageUrl() }}">Lebih lama →</a>
                         @endif
                     </nav>
                 @endif
